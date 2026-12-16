@@ -1,0 +1,24 @@
+{# Published lab test reports. Expects `reports` (list of dicts); set
+   show_product=true to link each report to its product. #}
+<div class="report-list">
+  {% for r in reports %}
+  <div class="report-row">
+    <div class="report-ico">🧪</div>
+    <div class="report-main">
+      <div class="report-title">{{ r.title }}</div>
+      <div class="report-meta">
+        Tested by <b>{{ r.lab }}</b>
+        {% if r.report_number %} · Report #{{ r.report_number }}{% endif %}
+        {% if r.tested_on %} · {{ r.tested_on }}{% endif %}
+        {% if show_product and r.product_name %} · <a href="/products/{{ r.product_slug }}">{{ r.product_name }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="report-actions">
+      <button type="button" class="btn btn-primary btn-sm js-report-view"
+              data-file="{{ r.file }}" data-title="{{ r.title }}" data-lab="{{ r.lab }}">View</button>
+      <a class="coa-eye" href="{{ r.file }}" download title="Download report">↓</a>
+      {% if r.verify_url %}<a class="btn btn-outline btn-sm" href="{{ r.verify_url }}" target="_blank" rel="noopener nofollow">Verify with lab ↗</a>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>

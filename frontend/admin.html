@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — OVEX Research</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/main.css" />
+  <style>
+    .admin-wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .admin-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+    .stat-cards { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); margin-bottom:24px; }
+    .scard { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow-sm); }
+    .scard .n { font-family:var(--head); font-weight:700; font-size:30px; color:var(--indigo); }
+    .scard .l { font-size:12.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    .tab { padding:9px 18px; border-radius:30px; border:1px solid var(--border); background:#fff; cursor:pointer; font-weight:600; font-size:14px; }
+    .tab.active { background:var(--royal); color:#fff; border-color:var(--royal); }
+    .toolbar { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+    .toolbar input, .toolbar select { padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:14px; }
+    .toolbar input { flex:1; min-width:200px; }
+    table.data { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    table.data th, table.data td { padding:11px 14px; text-align:left; font-size:13.5px; border-bottom:1px solid var(--border); }
+    table.data th { background:var(--chip); color:var(--indigo); font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+    table.data tr:last-child td { border-bottom:none; }
+    .badge-status { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:600; }
+    .st-pending { background:#fef3c7; color:#92400e; }
+    .st-contacted { background:#dbeafe; color:#1e40af; }
+    .st-paid, .st-shipped, .st-completed { background:#dcfce7; color:#166534; }
+    .st-cancelled { background:#fee2e2; color:#991b1b; }
+    .mini { padding:6px 10px; font-size:12px; border-radius:8px; border:1px solid var(--border); background:#fff; cursor:pointer; }
+    .mini.danger { color:var(--danger); border-color:#fecdd3; }
+    .login-box { max-width:380px; margin:80px auto; background:#fff; border:1px solid var(--border); border-radius:16px; padding:32px; box-shadow:var(--shadow-md); }
+    .table-scroll { overflow-x:auto; }
+    .muted-sm { color:var(--muted); font-size:12.5px; }
+    .kv { display:grid; grid-template-columns:150px 1fr; gap:6px 12px; font-size:14px; }
+    .kv .k { color:var(--muted); }
+    .report-form { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+    .rf-grid { display:grid; gap:10px 16px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+    .rf-grid .field { margin:0; }
+    .rf-grid input, .rf-grid select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:14px; }
+    .rf-wide { grid-column:1 / -1; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="loginView">
+    <div class="login-box">
+      <div class="brand head" style="color:var(--indigo);font-size:22px;text-align:center;margin-bottom:6px;">Admin</div>
+      <p class="muted center" style="margin-top:0;">OVEX Research</p>
+      <form id="loginForm">
+        <div class="field"><label>Username</label><input id="lUser" autocomplete="username" required /></div>
+        <div class="field"><label>Password</label><input id="lPass" type="password" autocomplete="current-password" required /></div>
+        <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+        <p id="loginErr" class="center" style="color:var(--danger);font-size:13px;display:none;margin-bottom:0;">Invalid credentials.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashView" class="admin-wrap" style="display:none;">
+    <div class="admin-top">
+      <div>
+        <div class="brand head" style="color:var(--indigo);font-size:22px;">Admin Dashboard</div>
+        <div class="muted-sm">Orders are contact-to-confirm — no online payment is taken.</div>
+      </div>
+      <div>
+        <a class="mini" href="/" target="_blank" rel="noopener">🏠 View Site</a>
+        <button class="mini" id="refreshBtn">Refresh</button>
+        <button class="mini" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+
+    <div class="stat-cards" id="statCards"></div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="orders">Orders</div>
+      <div class="tab" data-tab="bookings">Inquiries</div>
+      <div class="tab" data-tab="products">Products / COA</div>
+      <div class="tab" data-tab="reports">Test Reports</div>
+      <div class="tab" data-tab="coupons">Coupons</div>
+      <div class="tab" data-tab="reviews">Reviews</div>
+    </div>
+
+    <!-- Orders -->
+    <div id="tab-orders">
+      <div class="toolbar">
+        <input id="orderSearch" placeholder="Search name, email, phone…" />
+        <select id="orderStatus">
+          <option value="">All statuses</option>
+          <option>pending</option><option>contacted</option><option>paid</option>
+          <option>shipped</option><option>completed</option><option>cancelled</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table class="data"><thead><tr>
+          <th>#</th><th>Date</th><th>Customer</th><th>Total</th><th>18+</th><th>Status</th><th></th>
+        </tr></thead><tbody id="ordersBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Inquiries -->
+    <div id="tab-bookings" style="display:none;">
+      <div class="toolbar">
+        <input id="bookingSearch" placeholder="Search name, email…" />
+        <select id="bookingStatus">
+          <option value="">All statuses</option>
+          <option>pending</option><option>contacted</option><option>closed</option>
+        </select>
+      </div>
+      <div class="table-scroll">
+        <table class="data"><thead><tr>
+          <th>#</th><th>Date</th><th>Name</th><th>Topic</th><th>Product</th><th>Status</th><th></th>
+        </tr></thead><tbody id="bookingsBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Products / COA -->
+    <div id="tab-products" style="display:none;">
+      <p class="muted-sm">Upload a real COA (PDF/PNG/JPG/WEBP) per product and set the testing lab + purity. Uploaded values persist across restarts.</p>
+      <div class="table-scroll">
+        <table class="data"><thead><tr>
+          <th>Product</th><th>Category</th><th>Purity</th><th>COA</th><th>Lab</th><th></th>
+        </tr></thead><tbody id="productsBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Test reports -->
+    <div id="tab-reports" style="display:none;">
+      <p class="muted-sm" style="margin:0 0 12px;">Upload lab test reports exactly as the testing lab issued them (PDF/PNG/JPG/WEBP). Published reports appear on the public COAs page and, if linked, on the product's page. Only upload genuine reports for products you sell.</p>
+      <form id="reportForm" class="report-form">
+        <div class="rf-grid">
+          <div class="field"><label class="muted-sm">Report file *</label><input type="file" id="rFile" accept=".pdf,.png,.jpg,.jpeg,.webp" required /></div>
+          <div class="field"><label class="muted-sm">Title *</label><input id="rTitle" placeholder="e.g. BPC-157 10mg — batch 2601" required /></div>
+          <div class="field"><label class="muted-sm">Testing lab *</label><input id="rLab" placeholder="Lab that issued the report" required /></div>
+          <div class="field"><label class="muted-sm">Product</label><select id="rProduct"><option value="">— Not linked to a product —</option></select></div>
+          <div class="field"><label class="muted-sm">Report / task number</label><input id="rNumber" placeholder="As printed on the report" /></div>
+          <div class="field"><label class="muted-sm">Date tested</label><input id="rDate" type="date" /></div>
+          <div class="field rf-wide"><label class="muted-sm">Lab verification link (optional)</label><input id="rVerify" type="url" placeholder="https://… the lab's own page for this report" /></div>
+        </div>
+        <label class="muted-sm" style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;"><input type="checkbox" id="rPublished" checked /> Publish on the site</label>
+        <button class="btn btn-primary btn-sm" type="submit">Upload report</button>
+      </form>
+      <div class="table-scroll" style="margin-top:18px;">
+        <table class="data"><thead><tr>
+          <th>Report</th><th>Lab</th><th>Product</th><th>Tested</th><th>Status</th><th></th>
+        </tr></thead><tbody id="reportsBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Coupons -->
+    <div id="tab-coupons" style="display:none;">
+      <form id="couponForm" class="toolbar" style="align-items:flex-end;">
+        <div><label class="muted-sm">Code</label><br/><input id="cCode" placeholder="SUMMER20" style="text-transform:uppercase;" required /></div>
+        <div><label class="muted-sm">Type</label><br/>
+          <select id="cKind"><option value="percent">% percent</option><option value="fixed">$ fixed</option></select>
+        </div>
+        <div><label class="muted-sm">Value</label><br/><input id="cValue" type="number" step="0.01" min="0" style="width:90px;" required /></div>
+        <div><label class="muted-sm">Min subtotal</label><br/><input id="cMin" type="number" step="1" min="0" value="0" style="width:110px;" /></div>
+        <button class="btn btn-primary btn-sm" type="submit">Add coupon</button>
+      </form>
+      <div class="table-scroll">
+        <table class="data"><thead><tr>
+          <th>Code</th><th>Type</th><th>Value</th><th>Min</th><th>Active</th><th>Description</th><th></th>
+        </tr></thead><tbody id="couponsBody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div id="tab-reviews" style="display:none;">
+      <p class="muted-sm" style="margin:0 0 12px;">Approve genuine customer reviews to show them on the product page. Only publish real reviews.</p>
+      <div class="table-scroll">
+        <table class="data"><thead><tr>
+          <th>Product</th><th>Rating</th><th>Name</th><th>Review</th><th>Status</th><th></th>
+        </tr></thead><tbody id="reviewsBody"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail modal -->
+  <div class="modal" id="detailModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="detailTitle">Detail</h3><button class="close-x" onclick="Admin.closeModal()">&times;</button></div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- COA upload modal -->
+  <div class="modal" id="coaModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="coaTitle">Upload COA</h3><button class="close-x" onclick="Admin.closeModal()">&times;</button></div>
+      <div class="modal-body">
+        <form id="coaForm">
+          <input type="hidden" id="coaSlug" />
+          <div class="field"><label>COA file (PDF / PNG / JPG / WEBP)</label><input type="file" id="coaFile" accept=".pdf,.png,.jpg,.jpeg,.webp" /></div>
+          <div class="field"><label>Testing lab</label><input id="coaLab" placeholder="Your real testing lab" /></div>
+          <div class="field"><label>Purity</label><input id="coaPurity" placeholder="e.g. ≥99.2% HPLC" /></div>
+          <button class="btn btn-primary btn-block" type="submit">Save</button>
+          <p class="muted-sm center" style="margin:10px 0 0;">Only publish figures you can back with a real COA.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test report edit modal -->
+  <div class="modal" id="reportModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Edit test report</h3><button class="close-x" onclick="Admin.closeModal()">&times;</button></div>
+      <div class="modal-body">
+        <form id="reportEditForm">
+          <input type="hidden" id="reId" />
+          <div class="field"><label>Title</label><input id="reTitle" required /></div>
+          <div class="field"><label>Testing lab</label><input id="reLab" required /></div>
+          <div class="field"><label>Product</label><select id="reProduct"><option value="">— Not linked to a product —</option></select></div>
+          <div class="field"><label>Report / task number</label><input id="reNumber" /></div>
+          <div class="field"><label>Date tested</label><input id="reDate" type="date" /></div>
+          <div class="field"><label>Lab verification link</label><input id="reVerify" type="url" placeholder="https://…" /></div>
+          <button class="btn btn-primary btn-block" type="submit">Save changes</button>
+          <p class="muted-sm center" style="margin:10px 0 0;">To replace the file, delete this report and upload the new one.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  var Admin = (function () {
+    var AUTH_KEY = "ovex_admin_auth";
+    var auth = sessionStorage.getItem(AUTH_KEY) || "";
+    var refreshTimer;
+    var data = { orders: [], bookings: [], products: [], coupons: [], reviews: [], reports: [] };
+    var $ = function (s) { return document.querySelector(s); };
+
+    function headers() { return { "Authorization": "Basic " + auth }; }
+    function toast(m) { var t = $("#toast"); t.textContent = m; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 2400); }
+
+    function api(path, opts) {
+      opts = opts || {};
+      opts.headers = Object.assign(headers(), opts.headers || {});
+      return fetch("/api/admin" + path, opts).then(function (r) {
+        if (r.status === 401) { logout(); throw new Error("401"); }
+        return r;
+      });
+    }
+
+    // ── Auth ──
+    function login(e) {
+      e.preventDefault();
+      auth = btoa($("#lUser").value + ":" + $("#lPass").value);
+      fetch("/api/admin/stats", { headers: { "Authorization": "Basic " + auth } })
+        .then(function (r) {
+          if (!r.ok) throw new Error("bad");
+          sessionStorage.setItem(AUTH_KEY, auth);
+          $("#loginErr").style.display = "none";
+          showDash();
+        }).catch(function () { $("#loginErr").style.display = "block"; auth = ""; });
+    }
+    function logout() {
+      sessionStorage.removeItem(AUTH_KEY); auth = "";
+      clearInterval(refreshTimer);
+      $("#dashView").style.display = "none";
+      $("#loginView").style.display = "block";
+    }
+    function showDash() {
+      $("#loginView").style.display = "none";
+      $("#dashView").style.display = "block";
+      loadAll();
+      clearInterval(refreshTimer);
+      refreshTimer = setInterval(loadAll, 60000);
+    }
+
+    // ── Load ──
+    function loadAll() {
+      api("/stats").then(function (r) { return r.json(); }).then(renderStats).catch(function(){});
+      api("/orders").then(function (r) { return r.json(); }).then(function (d) { data.orders = d; renderOrders(); }).catch(function(){});
+      api("/bookings").then(function (r) { return r.json(); }).then(function (d) { data.bookings = d; renderBookings(); }).catch(function(){});
+      api("/products").then(function (r) { return r.json(); }).then(function (d) { data.products = d; renderProducts(); fillProductSelects(); renderReports(); }).catch(function(){});
+      api("/test-reports").then(function (r) { return r.json(); }).then(function (d) { data.reports = d; renderReports(); }).catch(function(){});
+      api("/coupons").then(function (r) { return r.json(); }).then(function (d) { data.coupons = d; renderCoupons(); }).catch(function(){});
+      api("/reviews").then(function (r) { return r.json(); }).then(function (d) { data.reviews = d; renderReviews(); }).catch(function(){});
+    }
+
+    function renderStats(s) {
+      var cards = [
+        ["Total Orders", s.total_orders], ["Pending Orders", s.pending_orders],
+        ["Orders This Month", s.orders_this_month], ["Inquiries", s.total_bookings],
+        ["Pending Inquiries", s.pending_bookings]
+      ];
+      $("#statCards").innerHTML = cards.map(function (c) {
+        return '<div class="scard"><div class="n">' + c[1] + '</div><div class="l">' + c[0] + '</div></div>';
+      }).join("");
+    }
+
+    function statusBadge(s) { return '<span class="badge-status st-' + s + '">' + s + '</span>'; }
+    function esc(s) { return (s == null ? "" : String(s)).replace(/[&<>"]/g, function (c) { return { "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;" }[c]; }); }
+    function fmtDate(d) { try { return new Date(d).toLocaleDateString() + " " + new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); } catch(e){ return d; } }
+
+    // ── Orders ──
+    function renderOrders() {
+      var q = ($("#orderSearch").value || "").toLowerCase();
+      var st = $("#orderStatus").value;
+      var rows = data.orders.filter(function (o) {
+        var hay = (o.first_name + " " + o.last_name + " " + o.email + " " + o.phone).toLowerCase();
+        return (!q || hay.indexOf(q) !== -1) && (!st || o.status === st);
+      });
+      $("#ordersBody").innerHTML = rows.length ? rows.map(function (o) {
+        return "<tr>" +
+          "<td>" + o.id + "</td>" +
+          "<td class='muted-sm'>" + fmtDate(o.created_at) + "</td>" +
+          "<td>" + esc(o.first_name + " " + o.last_name) + "<div class='muted-sm'>" + esc(o.email) + "</div></td>" +
+          "<td>$" + Number(o.total).toFixed(2) + "</td>" +
+          "<td>" + (o.age_confirmed ? "✔" : "—") + "</td>" +
+          "<td>" + statusSelect("order", o.id, o.status) + "</td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button class='mini' onclick=\"Admin.viewOrder(" + o.id + ")\">View</button> " +
+            "<button class='mini danger' onclick=\"Admin.del('orders'," + o.id + ")\">Del</button>" +
+          "</td></tr>";
+      }).join("") : "<tr><td colspan='7' class='muted-sm' style='padding:22px;text-align:center;'>No orders.</td></tr>";
+    }
+
+    function statusSelect(kind, id, current) {
+      var opts = kind === "order"
+        ? ["pending","contacted","paid","shipped","completed","cancelled"]
+        : ["pending","contacted","closed"];
+      var res = kind === "order" ? "orders" : "bookings";
+      return "<select class='mini' onchange=\"Admin.setStatus('" + res + "'," + id + ",this.value)\">" +
+        opts.map(function (o) { return "<option " + (o === current ? "selected" : "") + ">" + o + "</option>"; }).join("") +
+        "</select>";
+    }
+
+    function viewOrder(id) {
+      var o = data.orders.filter(function (x) { return x.id === id; })[0];
+      if (!o) return;
+      var items = [];
+      try { items = JSON.parse(o.items); } catch (e) {}
+      var itemRows = items.map(function (i) {
+        return "<tr><td>" + esc(i.name) + "</td><td>" + esc(i.strength || "—") + "</td><td>" + i.quantity + "</td><td>$" + Number(i.unit_price).toFixed(2) + "</td></tr>";
+      }).join("");
+      $("#detailTitle").textContent = "Order #" + o.id;
+      $("#detailBody").innerHTML =
+        "<div class='kv'>" +
+          "<div class='k'>Customer</div><div>" + esc(o.first_name + " " + o.last_name) + "</div>" +
+          "<div class='k'>Company</div><div>" + esc(o.company || "—") + "</div>" +
+          "<div class='k'>Email</div><div>" + esc(o.email) + "</div>" +
+          "<div class='k'>Phone</div><div>" + esc(o.phone) + "</div>" +
+          "<div class='k'>Address</div><div>" + esc([o.address,o.city,o.state,o.zip,o.country].filter(Boolean).join(", ") || "—") + "</div>" +
+          "<div class='k'>Freight</div><div>" + esc(o.freight_region || "—") + "</div>" +
+          "<div class='k'>Contact pref</div><div>" + esc((o.contact_pref||"—") + " (" + (o.best_time||"any time") + ")") + "</div>" +
+          "<div class='k'>21+ confirmed</div><div>" + (o.age_confirmed ? "✔ yes" : "no") + "</div>" +
+          "<div class='k'>Coupon</div><div>" + (o.coupon_code ? esc(o.coupon_code) + " (−$" + Number(o.discount||0).toFixed(2) + ")" : "—") + "</div>" +
+          "<div class='k'>Payment</div><div>" + esc(o.payment_method || "—") + "</div>" +
+          "<div class='k'>Notes</div><div>" + esc(o.notes || "—") + "</div>" +
+        "</div>" +
+        "<table class='data' style='margin-top:16px;'><thead><tr><th>Item</th><th>Strength</th><th>Qty</th><th>Unit</th></tr></thead><tbody>" +
+          (itemRows || "<tr><td colspan='4'>—</td></tr>") + "</tbody></table>" +
+        "<div class='summary-row total' style='margin-top:12px;'><span>Total</span><span>$" + Number(o.total).toFixed(2) + "</span></div>" +
+        internalNotes("orders", o.id, o.notes);
+      $("#detailModal").classList.add("show");
+    }
+
+    // ── Bookings ──
+    function renderBookings() {
+      var q = ($("#bookingSearch").value || "").toLowerCase();
+      var st = $("#bookingStatus").value;
+      var rows = data.bookings.filter(function (b) {
+        var hay = (b.first_name + " " + b.last_name + " " + b.email).toLowerCase();
+        return (!q || hay.indexOf(q) !== -1) && (!st || b.status === st);
+      });
+      $("#bookingsBody").innerHTML = rows.length ? rows.map(function (b) {
+        return "<tr>" +
+          "<td>" + b.id + "</td>" +
+          "<td class='muted-sm'>" + fmtDate(b.created_at) + "</td>" +
+          "<td>" + esc(b.first_name + " " + b.last_name) + "<div class='muted-sm'>" + esc(b.email) + "</div></td>" +
+          "<td>" + esc(b.service) + "</td>" +
+          "<td>" + esc(b.product_interest || "—") + "</td>" +
+          "<td>" + statusSelect("booking", b.id, b.status) + "</td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button class='mini' onclick=\"Admin.viewBooking(" + b.id + ")\">View</button> " +
+            "<button class='mini danger' onclick=\"Admin.del('bookings'," + b.id + ")\">Del</button>" +
+          "</td></tr>";
+      }).join("") : "<tr><td colspan='7' class='muted-sm' style='padding:22px;text-align:center;'>No inquiries.</td></tr>";
+    }
+
+    function viewBooking(id) {
+      var b = data.bookings.filter(function (x) { return x.id === id; })[0];
+      if (!b) return;
+      $("#detailTitle").textContent = "Inquiry #" + b.id;
+      $("#detailBody").innerHTML =
+        "<div class='kv'>" +
+          "<div class='k'>Name</div><div>" + esc(b.first_name + " " + b.last_name) + "</div>" +
+          "<div class='k'>Email</div><div>" + esc(b.email) + "</div>" +
+          "<div class='k'>Phone</div><div>" + esc(b.phone || "—") + "</div>" +
+          "<div class='k'>Topic</div><div>" + esc(b.service) + "</div>" +
+          "<div class='k'>Product</div><div>" + esc(b.product_interest || "—") + "</div>" +
+          "<div class='k'>Details</div><div>" + esc(b.details || "—") + "</div>" +
+        "</div>" + internalNotes("bookings", b.id, b.notes);
+      $("#detailModal").classList.add("show");
+    }
+
+    function internalNotes(res, id, notes) {
+      return "<div class='field' style='margin-top:18px;'><label>Internal notes</label>" +
+        "<textarea id='noteBox'>" + esc(notes || "") + "</textarea></div>" +
+        "<button class='btn btn-primary btn-sm' onclick=\"Admin.saveNote('" + res + "'," + id + ")\">Save notes</button>";
+    }
+
+    function saveNote(res, id) {
+      var val = $("#noteBox").value;
+      api("/" + res + "/" + id, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notes: val })
+      }).then(function () { toast("Notes saved"); loadAll(); });
+    }
+
+    function setStatus(res, id, status) {
+      api("/" + res + "/" + id, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: status })
+      }).then(function () { toast("Status updated"); loadAll(); });
+    }
+
+    function del(res, id) {
+      if (!confirm("Delete " + res.slice(0, -1) + " #" + id + "?")) return;
+      api("/" + res + "/" + id, { method: "DELETE" }).then(function () { toast("Deleted"); loadAll(); });
+    }
+
+    // ── Products / COA ──
+    function renderProducts() {
+      $("#productsBody").innerHTML = data.products.map(function (p) {
+        return "<tr>" +
+          "<td>" + esc(p.name) + "<div class='muted-sm'>" + esc(p.slug) + "</div></td>" +
+          "<td class='muted-sm'>" + esc(p.category) + "</td>" +
+          "<td>" + esc(p.purity || "—") + "</td>" +
+          "<td>" + (p.coa_file ? "<a href='" + p.coa_file + "' target='_blank'>✓ view</a>" : "<span class='muted-sm'>pending</span>") + "</td>" +
+          "<td class='muted-sm'>" + esc(p.coa_lab || "—") + "</td>" +
+          "<td style='white-space:nowrap;'><button class='mini' onclick=\"Admin.openCoa('" + p.slug + "','" + esc(p.name).replace(/'/g,'') + "','" + esc(p.purity||'') + "','" + esc(p.coa_lab||'') + "')\">Upload COA</button>" +
+            " <button class='mini danger' onclick=\"Admin.delCoa('" + p.slug + "','" + esc(p.name).replace(/'/g,'') + "')\">Remove</button>" +
+          "</td>" +
+        "</tr>";
+      }).join("");
+    }
+
+    // ── Coupons ──
+    function renderCoupons() {
+      $("#couponsBody").innerHTML = data.coupons.length ? data.coupons.map(function (c) {
+        var val = c.kind === "percent" ? (c.value + "%") : ("$" + c.value);
+        return "<tr>" +
+          "<td><b>" + esc(c.code) + "</b></td>" +
+          "<td class='muted-sm'>" + esc(c.kind) + "</td>" +
+          "<td>" + val + "</td>" +
+          "<td class='muted-sm'>$" + Number(c.min_subtotal || 0).toFixed(0) + "</td>" +
+          "<td>" + (c.active ? "✅" : "⛔") + "</td>" +
+          "<td class='muted-sm'>" + esc(c.description || "—") + "</td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button class='mini' onclick=\"Admin.toggleCoupon(" + c.id + "," + (c.active ? 0 : 1) + ")\">" + (c.active ? "Disable" : "Enable") + "</button> " +
+            "<button class='mini danger' onclick=\"Admin.delCoupon(" + c.id + ")\">Del</button>" +
+          "</td></tr>";
+      }).join("") : "<tr><td colspan='7' class='muted-sm' style='padding:22px;text-align:center;'>No coupons yet.</td></tr>";
+    }
+
+    function createCoupon(e) {
+      e.preventDefault();
+      var body = {
+        code: $("#cCode").value.trim().toUpperCase(),
+        kind: $("#cKind").value,
+        value: parseFloat($("#cValue").value) || 0,
+        min_subtotal: parseFloat($("#cMin").value) || 0,
+        active: true
+      };
+      api("/coupons", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function () { toast("Coupon added"); $("#couponForm").reset(); loadAll(); })
+        .catch(function () { toast("Couldn't add (code may already exist)"); });
+    }
+
+    function toggleCoupon(id, active) {
+      api("/coupons/" + id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ active: !!active }) })
+        .then(function () { toast("Coupon updated"); loadAll(); });
+    }
+
+    function delCoupon(id) {
+      if (!confirm("Delete coupon #" + id + "?")) return;
+      api("/coupons/" + id, { method: "DELETE" }).then(function () { toast("Deleted"); loadAll(); });
+    }
+
+    function openCoa(slug, name, purity, lab) {
+      $("#coaSlug").value = slug;
+      $("#coaTitle").textContent = "COA — " + name;
+      $("#coaPurity").value = purity || "";
+      $("#coaLab").value = lab || "";
+      $("#coaFile").value = "";
+      $("#coaModal").classList.add("show");
+    }
+
+    function submitCoa(e) {
+      e.preventDefault();
+      var slug = $("#coaSlug").value;
+      var fd = new FormData();
+      if ($("#coaFile").files[0]) fd.append("file", $("#coaFile").files[0]);
+      fd.append("coa_lab", $("#coaLab").value);
+      fd.append("purity", $("#coaPurity").value);
+      api("/products/" + slug + "/coa", { method: "POST", body: fd })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function () { toast("COA saved"); closeModal(); loadAll(); })
+        .catch(function () { toast("Upload failed (check file type)"); });
+    }
+
+    function delCoa(slug, name) {
+      if (!confirm("Remove the COA for " + name + "?\nThis clears the certificate and lab name, deletes the file, and the product goes back to 'COA pending'.")) return;
+      api("/products/" + slug + "/coa", { method: "DELETE" })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function () { toast("COA removed"); loadAll(); })
+        .catch(function () { toast("Couldn't remove COA"); });
+    }
+
+    // ── Test reports ──
+    function productName(slug) {
+      var p = data.products.filter(function (x) { return x.slug === slug; })[0];
+      return p ? p.name : slug;
+    }
+    function fillProductSelects() {
+      ["#rProduct", "#reProduct"].forEach(function (sel) {
+        var el = $(sel), keep = el.value;
+        el.innerHTML = '<option value="">— Not linked to a product —</option>' +
+          data.products.map(function (p) { return '<option value="' + esc(p.slug) + '">' + esc(p.name) + "</option>"; }).join("");
+        el.value = keep;
+      });
+    }
+    function renderReports() {
+      $("#reportsBody").innerHTML = data.reports.length ? data.reports.map(function (r) {
+        return "<tr>" +
+          "<td><a href='" + esc(r.file) + "' target='_blank' rel='noopener'>" + esc(r.title) + "</a>" +
+            (r.report_number ? "<div class='muted-sm'>#" + esc(r.report_number) + "</div>" : "") +
+            (r.verify_url ? "<div class='muted-sm'><a href='" + esc(r.verify_url) + "' target='_blank' rel='noopener'>verification link ↗</a></div>" : "") + "</td>" +
+          "<td>" + esc(r.lab) + "</td>" +
+          "<td class='muted-sm'>" + (r.product_slug ? esc(productName(r.product_slug)) : "—") + "</td>" +
+          "<td class='muted-sm'>" + esc(r.tested_on || "—") + "</td>" +
+          "<td>" + (r.published ? "<span style='color:#22c55e;'>Published</span>" : "<span class='muted-sm'>Hidden</span>") + "</td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button class='mini' onclick='Admin.editReport(" + r.id + ")'>Edit</button> " +
+            "<button class='mini' onclick='Admin.toggleReport(" + r.id + "," + (r.published ? 0 : 1) + ")'>" + (r.published ? "Hide" : "Publish") + "</button> " +
+            "<button class='mini danger' onclick='Admin.delReport(" + r.id + ")'>Delete</button>" +
+          "</td></tr>";
+      }).join("") : "<tr><td colspan='6' class='muted-sm' style='padding:22px;text-align:center;'>No test reports yet.</td></tr>";
+    }
+    function errText(r, fallback) {
+      return r.json().then(function (j) { return (j && j.detail && typeof j.detail === "string") ? j.detail : fallback; },
+                           function () { return fallback; });
+    }
+    function uploadReport(e) {
+      e.preventDefault();
+      var fd = new FormData();
+      fd.append("file", $("#rFile").files[0]);
+      fd.append("title", $("#rTitle").value);
+      fd.append("lab", $("#rLab").value);
+      fd.append("product_slug", $("#rProduct").value);
+      fd.append("report_number", $("#rNumber").value);
+      fd.append("tested_on", $("#rDate").value);
+      fd.append("verify_url", $("#rVerify").value);
+      fd.append("published", $("#rPublished").checked ? "true" : "false");
+      api("/test-reports", { method: "POST", body: fd }).then(function (r) {
+        if (!r.ok) return errText(r, "Upload failed").then(function (m) { throw new Error(m); });
+        toast("Test report uploaded"); $("#reportForm").reset(); $("#rPublished").checked = true; loadAll();
+      }).catch(function (err) { if (err.message !== "401") toast(err.message); });
+    }
+    function editReport(id) {
+      var r = data.reports.filter(function (x) { return x.id === id; })[0];
+      if (!r) return;
+      $("#reId").value = r.id; $("#reTitle").value = r.title || ""; $("#reLab").value = r.lab || "";
+      $("#reProduct").value = r.product_slug || ""; $("#reNumber").value = r.report_number || "";
+      $("#reDate").value = r.tested_on || ""; $("#reVerify").value = r.verify_url || "";
+      $("#reportModal").classList.add("show");
+    }
+    function patchReport(id, body, okMsg) {
+      return api("/test-reports/" + id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) {
+          if (!r.ok) return errText(r, "Couldn't save").then(function (m) { throw new Error(m); });
+          toast(okMsg); closeModal(); loadAll();
+        }).catch(function (err) { if (err.message !== "401") toast(err.message); });
+    }
+    function saveReport(e) {
+      e.preventDefault();
+      patchReport($("#reId").value, {
+        title: $("#reTitle").value, lab: $("#reLab").value, product_slug: $("#reProduct").value,
+        report_number: $("#reNumber").value, tested_on: $("#reDate").value, verify_url: $("#reVerify").value
+      }, "Report updated");
+    }
+    function toggleReport(id, published) { patchReport(id, { published: !!published }, published ? "Report published" : "Report hidden"); }
+    function delReport(id) {
+      var r = data.reports.filter(function (x) { return x.id === id; })[0];
+      if (!confirm("Delete the test report \"" + (r ? r.title : id) + "\"?\nThis removes it from the site and deletes the file.")) return;
+      api("/test-reports/" + id, { method: "DELETE" }).then(function () { toast("Report deleted"); loadAll(); });
+    }
+
+    function closeModal() { document.querySelectorAll(".modal").forEach(function (m) { m.classList.remove("show"); }); }
+
+    function initTabs() {
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.addEventListener("click", function () {
+          document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
+          t.classList.add("active");
+          ["orders", "bookings", "products", "reports", "coupons", "reviews"].forEach(function (name) {
+            $("#tab-" + name).style.display = (name === t.dataset.tab) ? "block" : "none";
+          });
+        });
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      $("#loginForm").addEventListener("submit", login);
+      $("#logoutBtn").addEventListener("click", logout);
+      $("#refreshBtn").addEventListener("click", loadAll);
+      $("#orderSearch").addEventListener("input", renderOrders);
+      $("#orderStatus").addEventListener("change", renderOrders);
+      $("#bookingSearch").addEventListener("input", renderBookings);
+      $("#bookingStatus").addEventListener("change", renderBookings);
+      $("#coaForm").addEventListener("submit", submitCoa);
+      $("#couponForm").addEventListener("submit", createCoupon);
+      $("#reportForm").addEventListener("submit", uploadReport);
+      $("#reportEditForm").addEventListener("submit", saveReport);
+      initTabs();
+      if (auth) {
+        fetch("/api/admin/stats", { headers: { "Authorization": "Basic " + auth } })
+          .then(function (r) { if (r.ok) showDash(); else logout(); }).catch(logout);
+      }
+    });
+
+    function renderReviews() {
+      $("#reviewsBody").innerHTML = data.reviews.length ? data.reviews.map(function (r) {
+        var stars = "★★★★★".slice(0, r.rating) + "☆☆☆☆☆".slice(0, 5 - r.rating);
+        var status = r.approved
+          ? "<span style='color:#22c55e;'>✅ Approved</span>"
+          : "<span style='color:#6b8580;'>⏳ Pending</span>";
+        return "<tr>" +
+          "<td class='muted-sm'>" + esc(r.product_slug) + "</td>" +
+          "<td style='color:#f5b301;white-space:nowrap;'>" + stars + "</td>" +
+          "<td>" + esc(r.name) + "</td>" +
+          "<td class='muted-sm'>" + (r.title ? "<b>" + esc(r.title) + "</b> — " : "") + esc(r.body || "") + "</td>" +
+          "<td>" + status + "</td>" +
+          "<td style='white-space:nowrap;'>" +
+            "<button class='mini' onclick=\"Admin.approveReview(" + r.id + "," + (r.approved ? 0 : 1) + ")\">" + (r.approved ? "Unpublish" : "Approve") + "</button> " +
+            "<button class='mini danger' onclick=\"Admin.delReview(" + r.id + ")\">Del</button>" +
+          "</td></tr>";
+      }).join("") : "<tr><td colspan='6' class='muted-sm' style='padding:22px;text-align:center;'>No reviews yet.</td></tr>";
+    }
+    function approveReview(id, approved) {
+      api("/reviews/" + id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ approved: !!approved }) })
+        .then(function () { toast(approved ? "Review approved" : "Review unpublished"); loadAll(); });
+    }
+    function delReview(id) {
+      if (!confirm("Delete review #" + id + "?")) return;
+      api("/reviews/" + id, { method: "DELETE" }).then(function () { toast("Deleted"); loadAll(); });
+    }
+
+    return { viewOrder:viewOrder, viewBooking:viewBooking, setStatus:setStatus, del:del,
+             saveNote:saveNote, openCoa:openCoa, delCoa:delCoa, closeModal:closeModal,
+             toggleCoupon:toggleCoupon, delCoupon:delCoupon,
+             approveReview:approveReview, delReview:delReview,
+             editReport:editReport, toggleReport:toggleReport, delReport:delReport };
+  })();
+  </script>
+</body>
+</html>

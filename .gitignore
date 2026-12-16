@@ -1,0 +1,24 @@
+# secrets & local config
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# runtime data — DO NOT commit (back these up separately)
+ovex.db
+ovex.db-journal
+static/coa/*
+!static/coa/.gitkeep
+
+# os
+.DS_Store
+
+# local backups
+backups/
+
+# server runtime
+server.log
+static/reports/*
+!static/reports/.gitkeep

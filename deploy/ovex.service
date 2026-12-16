@@ -1,0 +1,28 @@
+# systemd unit for the OVEX Research store (port 8013)
+# Install: sudo cp deploy/ovex.service /etc/systemd/system/ovex.service
+#          sudo systemctl daemon-reload && sudo systemctl enable --now ovex
+# Logs:    journalctl -u ovex -f
+
+[Unit]
+Description=OVEX Research Store (FastAPI/Uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+# Adjust User and paths to your server.
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/ovex
+# Use the project's virtualenv python (see README "VPS deploy").
+Environment="PATH=/opt/ovex/.venv/bin"
+EnvironmentFile=/opt/ovex/.env
+ExecStart=/opt/ovex/.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8013 --workers 2
+Restart=always
+RestartSec=3
+
+# Basic hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
