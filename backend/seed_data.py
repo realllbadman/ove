@@ -855,6 +855,40 @@ RESEARCH_OILS: list[dict] = [
     _oil("primo-e", "Primo E", "Methenolone enanthate", "303-42-4", "C27H42O3", "150mg", 94.99, _AAS),
 ]
 
+_STORE_DRY = "Store at room temperature (15–25°C) in a dry place; protect from light and moisture."
+_STORE_HCG = "Store at 2–8°C; protect from light. Keep the vial sealed until use."
+
+
+def _enh(slug, name, compound, cas, formula, strength, price, form, storage, target, badge="New"):
+    """Enhancement-category product that isn't an oil solution."""
+    return {
+        "slug": slug, "name": name, "category": "enhancement",
+        "cas_number": cas, "molecular_formula": formula,
+        "purity": _PURITY, "form": form, "storage": storage,
+        "price": price, "original_price": None,
+        "variants": [{"strength": strength, "price": price}],
+        "description": f"{compound} — {target}",
+        "research_notes": [
+            "Molecular target: " + target,
+            "Supplied for in vitro laboratory research only.",
+            "Store as directed and keep sealed until use.",
+        ],
+        "in_stock": True, "badge": badge, "image": _IMG,
+        "coa_file": None, "coa_lab": None,
+    }
+
+
+RESEARCH_OILS += [
+    _enh("anavar", "Anavar", "Oxandrolone", "53-39-4", "C19H30O3", "10mg 50ct", 59.99,
+         "50 count, 10 mg each", _STORE_DRY, _AAS),
+    _enh("hcg", "HCG", "Human chorionic gonadotropin", "9002-61-3", None, "5000iu", 84.99,
+         "Vial, 5000 IU", _STORE_HCG,
+         "a glycoprotein hormone and LH/CG-receptor agonist used as a reference compound in endocrine research."),
+    _enh("tadalafil", "Tadalafil", "Tadalafil", "171596-29-5", "C22H19N3O4", "20mg 50ct", 74.99,
+         "50 count, 20 mg each", _STORE_DRY,
+         "a phosphodiesterase-5 (PDE5) inhibitor used as a reference compound in vascular research."),
+]
+
 PRODUCTS_SEED.extend(RESEARCH_OILS)
 
 
