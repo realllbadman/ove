@@ -14,7 +14,7 @@
     <div class="co-grid">
       <!-- Customer form -->
       <div class="co-card">
-        <form id="orderForm">
+        <form id="orderForm" novalidate>
           <div class="acct-box">
             <div class="acct-head">
               <div>
@@ -138,7 +138,8 @@
             </div>
           </div>
 
-          <button class="btn btn-primary btn-block co-submit" id="placeOrderBtn" type="submit" disabled>
+          <p class="co-form-err hidden" id="formErr" role="alert"></p>
+          <button class="btn btn-primary btn-block co-submit" id="placeOrderBtn" type="submit">
             Complete Your Order
           </button>
           <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0;">
@@ -340,11 +341,51 @@
     } else {
       warn.classList.add("hidden");
     }
-    // Keep the button clickable (unless the cart is empty) so clicking Place
-    // Order surfaces a clear message — for the 18+ box or the minimum — instead
-    // of silently doing nothing.
-    btn.disabled = empty;
+    // Keep the button clickable even with an empty cart, so clicking it always
+    // explains what's missing (empty cart, a required field, the 18+ box, the
+    // minimum) instead of silently doing nothing.
+    if (empty) showFormErr("Your cart is empty — add a product before checking out.");
+    else if (formErr && formErr.getAttribute("data-kind") === "cart") hideFormErr();
   }
+
+  var formErr = document.getElementById("formErr");
+  function showFormErr(msg, kind) {
+    if (!formErr) return;
+    formErr.textContent = msg;
+    formErr.setAttribute("data-kind", kind || "cart");
+    formErr.classList.remove("hidden");
+  }
+  function hideFormErr() { if (formErr) formErr.classList.add("hidden"); }
+
+  // Required fields, checked by hand (the form is novalidate) so a missing one
+  // is named next to the button and scrolled into view.
+  var REQUIRED = [
+    ["email", "Email address"], ["first_name", "First name"],
+    ["last_name", "Last name"], ["phone", "Phone"]
+  ];
+  function missingFields() {
+    var f = document.getElementById("orderForm"), missing = [], first = null;
+    REQUIRED.forEach(function (r) {
+      var el = f.querySelector('[name="' + r[0] + '"]');
+      if (!el) return;
+      var v = el.value.trim();
+      var bad = !v || (r[0] === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      el.classList.toggle("invalid", bad);
+      if (bad) { missing.push(r[0] === "email" && v ? "a valid email address" : r[1]); first = first || el; }
+    });
+    if (!document.querySelector('input[name="payment_method"]:checked')) {
+      missing.push("Payment method");
+      first = first || document.getElementById("payMethods");
+    }
+    return { list: missing, first: first };
+  }
+  Array.prototype.slice.call(document.querySelectorAll("#orderForm input, #orderForm select")).forEach(function (el) {
+    el.addEventListener("input", function () { el.classList.remove("invalid"); });
+    el.addEventListener("change", function () {
+      el.classList.remove("invalid");
+      if (formErr && formErr.getAttribute("data-kind") === "fields") hideFormErr();
+    });
+  });
 
   var ageBox = document.getElementById("ageBox");
   var btn = document.getElementById("placeOrderBtn");
@@ -399,6 +440,23 @@
 
   document.getElementById("orderForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    if (!cart().length) {
+      showFormErr("Your cart is empty — add a product before checking out.", "cart");
+      window.PeptStore && PeptStore.toast("Your cart is empty.");
+      return;
+    }
+    var miss = missingFields();
+    if (miss.list.length) {
+      var fmsg = "Please fill in: " + miss.list.join(", ") + ".";
+      showFormErr(fmsg, "fields");
+      window.PeptStore && PeptStore.toast(fmsg);
+      if (miss.first) {
+        miss.first.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (miss.first.focus) setTimeout(function () { miss.first.focus({ preventScroll: true }); }, 400);
+      }
+      return;
+    }
+    hideFormErr();
     if (!ageBox.checked) {
       var amsg = "Please tick the box confirming you're 18+ and that these products are for laboratory research use only.";
       var line = document.querySelector(".checkbox-line");
@@ -449,7 +507,7 @@
       localStorage.removeItem(CART_KEY);
       document.getElementById("successModal").classList.add("show");
     }).catch(function () {
-      btn.disabled = false; btn.textContent = "Place Order";
+      btn.disabled = false; btn.textContent = "Complete Your Order";
       alert("We couldn't submit your order online." + (PHONE ? " Please call us at " + PHONE + " to place it." : " Please try again shortly."));
     });
   });
