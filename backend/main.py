@@ -8,7 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -335,8 +335,12 @@ def checkout_page(request: Request):
 
 
 @app.get("/about")
-def about_page():
-    return FileResponse(str(FRONTEND_DIR / "about.html"))
+def about_page(request: Request):
+    # about.html is a static page outside base.html, so it doesn't get the
+    # Smartsupp snippet from the layout; render that one partial into it.
+    html = (FRONTEND_DIR / "about.html").read_text(encoding="utf-8")
+    chat = templates.get_template("_smartsupp.html").render(business=BUSINESS)
+    return HTMLResponse(html.replace("</body>", chat + "\n</body>", 1))
 
 
 @app.get("/admin")
