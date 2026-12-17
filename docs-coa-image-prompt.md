@@ -29,7 +29,7 @@ LAYOUT, top to bottom:
      beside it "OVEX RESEARCH" in crimson letter-spaced uppercase, with
      "RESEARCH LABORATORIES" small and grey underneath
    - top right, small grey text, right aligned:
-     "ovexresearch.com" and "support@ovexresearch.com"
+     "ovexresearch.com" and "ovexreseaarch@gmail.com"
    - centred below: "CERTIFICATE OF ANALYSIS" in large bold black uppercase
 
 2. Two thumbnail photographs of a clear glass vial with a crimson cap and a

@@ -45,7 +45,7 @@ _DIRECT = os.getenv("DIRECT_PHONE", "+16452170576")
 
 BUSINESS = {
     "name": os.getenv("BUSINESS_NAME", "OVEX Research"),
-    "email": os.getenv("BUSINESS_EMAIL", "support@ovexresearch.com"),
+    "email": os.getenv("BUSINESS_EMAIL", "ovexreseaarch@gmail.com"),
     "phone": os.getenv("OWNER_PHONE", "+1 (645) 217-0576"),
     "whatsapp": _WA,
     "whatsapp_digits": _digits(_WA),                 # for wa.me/<digits>

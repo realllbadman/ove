@@ -46,10 +46,11 @@ nano .env
 ```
 Fill in for real:
 - `SMTP_PASSWORD=` the Gmail App Password (16 chars, spaces are stripped)
-- `SMTP_USER=ovexresearch@gmail.com`
-- `OWNER_EMAIL=` **a different inbox than SMTP_USER** — Gmail hides self-sent
-  mail from the Inbox (it lands in All Mail). Right now both are
-  `ovexresearch@gmail.com`, so order alerts will look missing.
+- `SMTP_USER=ovexreseaarch@gmail.com`
+- `OWNER_EMAIL=ovexreseaarch@gmail.com` and `BUSINESS_EMAIL=ovexreseaarch@gmail.com` — orders, messages and the
+  contact address shown on the site all use this one inbox. Gmail files mail an
+  account sends to itself under All Mail / Sent, so if order alerts don't show
+  in the Inbox, look there (or add a filter: from:ovexreseaarch@gmail.com → Never send to Spam).
 - `ADMIN_USERNAME` / `ADMIN_PASSWORD` — make this long and random. `/admin` is
   HTTP Basic on the public internet and exposes every order and customer.
 - `BUSINESS_NAME=OVEX Research`, `WHATSAPP=+10000000000`,
