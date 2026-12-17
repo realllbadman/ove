@@ -293,8 +293,13 @@ def coas_page(request: Request):
         db.close()
     with_coa = [p for p in products if p.get("coa_file")]
     names = {p["slug"]: p["name"] for p in products}
+    latest = {}                      # newest published report per product
     for r in reports:
         r["product_name"] = names.get(r["product_slug"])
+        if r["product_slug"]:
+            latest.setdefault(r["product_slug"], r)
+    for p in with_coa:
+        p["test_report"] = latest.get(p["slug"])
     return templates.TemplateResponse(
         request, "coas.html",
         _ctx(request, products=with_coa, count=len(with_coa), reports=reports,

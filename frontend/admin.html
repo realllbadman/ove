@@ -120,7 +120,7 @@
       <p class="muted-sm">Upload a real COA (PDF/PNG/JPG/WEBP) per product and set the testing lab + purity. Uploaded values persist across restarts.</p>
       <div class="table-scroll">
         <table class="data"><thead><tr>
-          <th>Product</th><th>Category</th><th>Purity</th><th>COA</th><th>Lab</th><th></th>
+          <th>Product</th><th>Category</th><th>Purity</th><th>COA</th><th>Lab</th><th>Test result</th><th></th>
         </tr></thead><tbody id="productsBody"></tbody></table>
       </div>
     </div>
@@ -132,7 +132,7 @@
         <div class="rf-grid">
           <div class="field"><label class="muted-sm">Report file *</label><input type="file" id="rFile" accept=".pdf,.png,.jpg,.jpeg,.webp" required /></div>
           <div class="field"><label class="muted-sm">Title *</label><input id="rTitle" placeholder="e.g. BPC-157 10mg — batch 2601" required /></div>
-          <div class="field"><label class="muted-sm">Testing lab *</label><input id="rLab" placeholder="Lab that issued the report" required /></div>
+          <div class="field"><label class="muted-sm">Testing lab</label><input id="rLab" placeholder="Lab that issued the report" /></div>
           <div class="field"><label class="muted-sm">Product</label><select id="rProduct"><option value="">— Not linked to a product —</option></select></div>
           <div class="field"><label class="muted-sm">Report / task number</label><input id="rNumber" placeholder="As printed on the report" /></div>
           <div class="field"><label class="muted-sm">Date tested</label><input id="rDate" type="date" /></div>
@@ -202,6 +202,23 @@
     </div>
   </div>
 
+  <!-- Per-product test result upload (like the COA modal) -->
+  <div class="modal" id="testModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="testTitle">Upload test result</h3><button class="close-x" onclick="Admin.closeModal()">&times;</button></div>
+      <div class="modal-body">
+        <form id="testForm">
+          <input type="hidden" id="testSlug" /><input type="hidden" id="testName" />
+          <div class="field"><label>Test result file (PDF / PNG / JPG / WEBP)</label><input type="file" id="testFile" accept=".pdf,.png,.jpg,.jpeg,.webp" /></div>
+          <div class="field"><label>Testing lab (optional)</label><input id="testLab" placeholder="Lab that ran the test" /></div>
+          <div class="field"><label>Date tested (optional)</label><input id="testDate" type="date" /></div>
+          <button class="btn btn-primary btn-block" type="submit">Save</button>
+          <p class="muted-sm center" style="margin:10px 0 0;">Shows a "Test Results" button beside the COA on this product.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Test report edit modal -->
   <div class="modal" id="reportModal">
     <div class="modal-card">
@@ -210,7 +227,7 @@
         <form id="reportEditForm">
           <input type="hidden" id="reId" />
           <div class="field"><label>Title</label><input id="reTitle" required /></div>
-          <div class="field"><label>Testing lab</label><input id="reLab" required /></div>
+          <div class="field"><label>Testing lab (optional)</label><input id="reLab" /></div>
           <div class="field"><label>Product</label><select id="reProduct"><option value="">— Not linked to a product —</option></select></div>
           <div class="field"><label>Report / task number</label><input id="reNumber" /></div>
           <div class="field"><label>Date tested</label><input id="reDate" type="date" /></div>
@@ -276,7 +293,7 @@
       api("/orders").then(function (r) { return r.json(); }).then(function (d) { data.orders = d; renderOrders(); }).catch(function(){});
       api("/bookings").then(function (r) { return r.json(); }).then(function (d) { data.bookings = d; renderBookings(); }).catch(function(){});
       api("/products").then(function (r) { return r.json(); }).then(function (d) { data.products = d; renderProducts(); fillProductSelects(); renderReports(); }).catch(function(){});
-      api("/test-reports").then(function (r) { return r.json(); }).then(function (d) { data.reports = d; renderReports(); }).catch(function(){});
+      api("/test-reports").then(function (r) { return r.json(); }).then(function (d) { data.reports = d; renderReports(); renderProducts(); }).catch(function(){});
       api("/coupons").then(function (r) { return r.json(); }).then(function (d) { data.coupons = d; renderCoupons(); }).catch(function(){});
       api("/reviews").then(function (r) { return r.json(); }).then(function (d) { data.reviews = d; renderReviews(); }).catch(function(){});
     }
@@ -433,8 +450,11 @@
           "<td>" + esc(p.purity || "—") + "</td>" +
           "<td>" + (p.coa_file ? "<a href='" + p.coa_file + "' target='_blank'>✓ view</a>" : "<span class='muted-sm'>pending</span>") + "</td>" +
           "<td class='muted-sm'>" + esc(p.coa_lab || "—") + "</td>" +
+          "<td>" + (latestReport(p.slug) ? "<a href='" + latestReport(p.slug).file + "' target='_blank'>✓ view</a>" : "<span class='muted-sm'>—</span>") + "</td>" +
           "<td style='white-space:nowrap;'><button class='mini' onclick=\"Admin.openCoa('" + p.slug + "','" + esc(p.name).replace(/'/g,'') + "','" + esc(p.purity||'') + "','" + esc(p.coa_lab||'') + "')\">Upload COA</button>" +
-            " <button class='mini danger' onclick=\"Admin.delCoa('" + p.slug + "','" + esc(p.name).replace(/'/g,'') + "')\">Remove</button>" +
+            " <button class='mini danger' onclick=\"Admin.delCoa('" + p.slug + "','" + esc(p.name).replace(/'/g,'') + "')\">Remove COA</button>" +
+            " <button class='mini' onclick=\"Admin.openTest('" + p.slug + "','" + esc(p.name).replace(/'/g,'') + "')\">Upload test result</button>" +
+            (latestReport(p.slug) ? " <button class='mini danger' onclick=\"Admin.delTest('" + p.slug + "','" + esc(p.name).replace(/'/g,'') + "')\">Remove test result</button>" : "") +
           "</td>" +
         "</tr>";
       }).join("");
@@ -503,6 +523,41 @@
         .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(function () { toast("COA saved"); closeModal(); loadAll(); })
         .catch(function () { toast("Upload failed (check file type)"); });
+    }
+
+    // ── Per-product test result (stored as a test report linked to the product)
+    function latestReport(slug) {
+      return data.reports.filter(function (r) { return r.product_slug === slug; })[0] || null;   // newest first
+    }
+    function openTest(slug, name) {
+      $("#testSlug").value = slug;
+      $("#testName").value = name;
+      $("#testTitle").textContent = "Test result — " + name;
+      $("#testFile").value = ""; $("#testLab").value = ""; $("#testDate").value = "";
+      $("#testModal").classList.add("show");
+    }
+    function submitTest(e) {
+      e.preventDefault();
+      if (!$("#testFile").files[0]) { toast("Choose a file first"); return; }
+      var fd = new FormData();
+      fd.append("file", $("#testFile").files[0]);
+      fd.append("title", $("#testName").value + " — Test results");
+      fd.append("lab", $("#testLab").value);
+      fd.append("product_slug", $("#testSlug").value);
+      fd.append("tested_on", $("#testDate").value);
+      fd.append("published", "true");
+      api("/test-reports", { method: "POST", body: fd }).then(function (r) {
+        if (!r.ok) return errText(r, "Upload failed").then(function (m) { throw new Error(m); });
+        toast("Test result saved"); closeModal(); loadAll();
+      }).catch(function (err) { if (err.message !== "401") toast(err.message); });
+    }
+    function delTest(slug, name) {
+      var r = latestReport(slug);
+      if (!r) return;
+      if (!confirm("Remove the test result for " + name + "?\nThis deletes the file and the Test Results button disappears from the product.")) return;
+      api("/test-reports/" + r.id, { method: "DELETE" })
+        .then(function (x) { if (!x.ok) throw new Error(); toast("Test result removed"); loadAll(); })
+        .catch(function () { toast("Couldn't remove test result"); });
     }
 
     function delCoa(slug, name) {
@@ -615,6 +670,7 @@
       $("#bookingSearch").addEventListener("input", renderBookings);
       $("#bookingStatus").addEventListener("change", renderBookings);
       $("#coaForm").addEventListener("submit", submitCoa);
+      $("#testForm").addEventListener("submit", submitTest);
       $("#couponForm").addEventListener("submit", createCoupon);
       $("#reportForm").addEventListener("submit", uploadReport);
       $("#reportEditForm").addEventListener("submit", saveReport);
@@ -654,6 +710,7 @@
 
     return { viewOrder:viewOrder, viewBooking:viewBooking, setStatus:setStatus, del:del,
              saveNote:saveNote, openCoa:openCoa, delCoa:delCoa, closeModal:closeModal,
+             openTest:openTest, delTest:delTest,
              toggleCoupon:toggleCoupon, delCoupon:delCoupon,
              approveReview:approveReview, delReview:delReview,
              editReport:editReport, toggleReport:toggleReport, delReport:delReport };

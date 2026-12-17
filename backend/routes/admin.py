@@ -263,7 +263,7 @@ def list_test_reports(_: str = Depends(require_admin), db: Session = Depends(get
 async def upload_test_report(
     file: UploadFile = File(...),
     title: str = Form(...),
-    lab: str = Form(...),
+    lab: str = Form(None),
     product_slug: str = Form(None),
     report_number: str = Form(None),
     tested_on: str = Form(None),
@@ -273,8 +273,8 @@ async def upload_test_report(
     db: Session = Depends(get_db),
 ):
     title, lab = _clean(title), _clean(lab)
-    if not title or not lab:
-        raise HTTPException(status_code=400, detail="Title and testing lab are required")
+    if not title:
+        raise HTTPException(status_code=400, detail="Title is required")
     product_slug, verify_url = _clean(product_slug), _clean(verify_url)
     _check_report_fields(db, product_slug, verify_url)
 
@@ -287,7 +287,7 @@ async def upload_test_report(
         out.write(await file.read())
 
     r = TestReport(
-        title=title, lab=lab, product_slug=product_slug,
+        title=title, lab=lab or "", product_slug=product_slug,
         report_number=_clean(report_number), tested_on=_clean(tested_on),
         verify_url=verify_url, file=f"/static/reports/{fname}",
         published=1 if published else 0,
@@ -313,7 +313,7 @@ def update_test_report(
     if "title" in updates and not updates["title"]:
         raise HTTPException(status_code=400, detail="Title is required")
     if "lab" in updates and not updates["lab"]:
-        raise HTTPException(status_code=400, detail="Testing lab is required")
+        updates["lab"] = ""          # optional; column is NOT NULL
     _check_report_fields(db, updates.get("product_slug"), updates.get("verify_url"))
     for k, v in updates.items():
         setattr(r, k, v)

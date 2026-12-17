@@ -205,7 +205,8 @@
   function openReport(file, title, lab) {
     var m = $("#coaModal");
     if (!m || !file) return;
-    $("#coaTitle").textContent = "Test report — " + title;
+    // per-product uploads are already titled "<Product> — Test results"
+    $("#coaTitle").textContent = /test results?/i.test(title) ? title : "Test report — " + title;
     var v = $("#coaViewer");
     v.innerHTML = "";
     if (lab) {

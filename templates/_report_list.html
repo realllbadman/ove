@@ -7,7 +7,7 @@
     <div class="report-main">
       <div class="report-title">{{ r.title }}</div>
       <div class="report-meta">
-        Tested by <b>{{ r.lab }}</b>
+        {% if r.lab %}Tested by <b>{{ r.lab }}</b>{% else %}Test results{% endif %}
         {% if r.report_number %} · Report #{{ r.report_number }}{% endif %}
         {% if r.tested_on %} · {{ r.tested_on }}{% endif %}
         {% if show_product and r.product_name %} · <a href="/products/{{ r.product_slug }}">{{ r.product_name }}</a>{% endif %}

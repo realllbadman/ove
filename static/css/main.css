@@ -1664,3 +1664,7 @@ body { background: #fff; }
 #orderForm .field input.invalid,
 #orderForm .field select.invalid { border-color: var(--danger); background: #fdecef; }
 .co-submit:disabled { opacity: .6; cursor: wait; }
+
+
+/* product page: COA + Test Results buttons side by side */
+.coa-box-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }

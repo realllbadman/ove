@@ -56,6 +56,10 @@
           <div class="coa-card-actions">
             <button class="btn btn-primary btn-sm"
               onclick="PeptStore.openCOA('{{ p.slug }}','{{ p.name|e }}','{{ p.coa_file or '' }}','{{ p.coa_lab or '' }}')">✓ View COA</button>
+            {% if p.test_report %}
+            <button type="button" class="btn btn-primary btn-sm js-report-view"
+              data-file="{{ p.test_report.file }}" data-title="{{ p.test_report.title }}" data-lab="{{ p.test_report.lab or '' }}">Test Results</button>
+            {% endif %}
             <a class="coa-eye" href="{{ p.coa_file }}" download title="Download certificate">↓</a>
             <a class="btn btn-outline btn-sm" href="/products/{{ p.slug }}">Product</a>
           </div>

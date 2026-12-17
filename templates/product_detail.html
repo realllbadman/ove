@@ -37,18 +37,33 @@
           {% if product.variants and hi > product.price %}${{ '%.2f'|format(product.price) }} – ${{ '%.2f'|format(hi) }}{% else %}${{ '%.2f'|format(product.price) }}{% endif %}
         </p>
 
-        {% if product.coa_file %}
+        {% set tr = reports[0] if reports else none %}
+        {% if product.coa_file or tr %}
         <div class="coa-box">
           <div>
+            {% if product.coa_file %}
             <b>Certificate of Analysis</b>
             <span>Third-party tested{% if product.coa_lab %} by {{ product.coa_lab }}{% endif %}</span>
+            {% else %}
+            <b>Test Results</b>
+            <span>{% if tr.lab %}Tested by {{ tr.lab }}{% else %}Lab test results available{% endif %}</span>
+            {% endif %}
           </div>
-          <button class="btn btn-primary btn-sm"
-            onclick="PeptStore.openCOA('{{ product.slug }}','{{ product.name | e }}','{{ product.coa_file }}','{{ product.coa_lab or '' }}')">COA</button>
+          <div class="coa-box-btns">
+            {% if product.coa_file %}
+            <button class="btn btn-primary btn-sm"
+              onclick="PeptStore.openCOA('{{ product.slug }}','{{ product.name | e }}','{{ product.coa_file }}','{{ product.coa_lab or '' }}')">COA</button>
+            {% endif %}
+            {% if tr %}
+            <button type="button" class="btn btn-primary btn-sm js-report-view"
+              data-file="{{ tr.file }}" data-title="{{ tr.title }}" data-lab="{{ tr.lab or '' }}">Test Results</button>
+            {% endif %}
+          </div>
         </div>
         {% endif %}
 
-        {% if reports %}
+        {# more than one report: list them all under the buttons #}
+        {% if reports and reports|length > 1 %}
         <div class="pd-reports">
           <b class="pd-reports-head">Lab test reports</b>
           {% with show_product = false %}{% include "_report_list.html" %}{% endwith %}
