@@ -27,7 +27,7 @@ only changed code? Jump to **B**.
 ```bash
 sudo mkdir -p /opt/ovex
 sudo chown $USER:$USER /opt/ovex
-git clone https://github.com/realllbadman/ovex.git /opt/ovex
+git clone https://github.com/realllbadman/ove.git /opt/ovex
 cd /opt/ovex
 ```
 
