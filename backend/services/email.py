@@ -29,7 +29,7 @@ BUSINESS_EMAIL = os.getenv("BUSINESS_EMAIL", SMTP_USER)
 OWNER_PHONE = os.getenv("OWNER_PHONE", "")
 PAYMENT_METHODS = [m.strip() for m in os.getenv(
     "PAYMENT_METHODS",
-    "Bank Transfer,Zelle,Cash App,Bitcoin"
+    "Cash App,Apple Pay,Zelle,Chime,PayPal,Bitcoin"
 ).split(",") if m.strip()]
 
 DISCLAIMER = (

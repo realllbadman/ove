@@ -56,7 +56,7 @@ Fill in for real:
 - `BUSINESS_NAME=OVEX Research`, `WHATSAPP=+10000000000`,
   `DIRECT_PHONE=+10000000000`, `OWNER_PHONE=+1 (000) 000-0000`
 - `MIN_ORDER=0`, `FREE_SHIP_THRESHOLD=250`,
-  `PAYMENT_METHODS=Cash App,Zelle,Apple Pay,Chime,PayPal,Bitcoin`
+  `PAYMENT_METHODS=Cash App,Apple Pay,Zelle,Chime,PayPal,Bitcoin`
 
 > **The server `.env` overrides the code defaults.** If a value looks wrong on
 > the live site, it's almost always this file.

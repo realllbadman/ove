@@ -70,7 +70,7 @@ BUSINESS = {
     # Smartsupp live-chat key — chat widget renders only when this is set.
     "smartsupp_key": env_str("SMARTSUPP_KEY", ""),
     "payment_methods": env_list(
-        "PAYMENT_METHODS", "Bank Transfer,Zelle,Cash App,Bitcoin"),
+        "PAYMENT_METHODS", "Cash App,Apple Pay,Zelle,Chime,PayPal,Bitcoin"),
 }
 
 # Peptide-shop categories (/products). Enhancement products live on their own
