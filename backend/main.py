@@ -188,7 +188,8 @@ def _asset_version() -> str:
     files changes the token, so browsers always refetch the current assets."""
     latest = 0.0
     for rel in ("css/main.css", "js/main.js", "favicon.ico",
-                "images/hero-molecules.jpg", "images/about-lab.jpg"):
+                "images/hero-molecules.jpg", "images/about-lab.jpg",
+                "images/about-photo.jpg"):
         try:
             latest = max(latest, (STATIC_DIR / rel).stat().st_mtime)
         except OSError:
