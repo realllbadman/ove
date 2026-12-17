@@ -106,6 +106,12 @@
         <button class="icon-btn nav-toggle" id="navToggle" aria-label="Menu">☰</button>
       </div>
     </div>
+    {% set path = request.url.path if request else "" %}
+    <nav class="nav-sub" aria-label="Shop sections">
+      <a href="/products"{% if path.startswith("/products") %} class="active"{% endif %}>Peptides</a>
+      <a href="/enhancement" class="nav-sub-enh{% if path == "/enhancement" %} active{% endif %}">Enhancement</a>
+      <a href="/coas"{% if path == "/coas" %} class="active"{% endif %}>COAs</a>
+    </nav>
     <div class="mobile-menu" id="mobileMenu">
       <a href="/">Home</a>
       <a href="/products">Shop</a>

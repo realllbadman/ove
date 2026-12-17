@@ -12,7 +12,10 @@
   <div class="hero-dark-inner">
     <h1 class="hero-dark-title">Precision Research Compounds</h1>
     <p class="hero-eyebrow">For In Vitro Research Use Only</p>
-    <a class="btn btn-primary" href="/products">Shop Peptides</a>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="/products">Shop Peptides</a>
+      <a class="btn btn-hero-alt" href="/enhancement">Shop Enhancement</a>
+    </div>
   </div>
 </section>
 
@@ -46,6 +49,22 @@
     </div>
   </div>
 </section>
+
+<!-- 3b. ENHANCEMENT (own page at /enhancement; previewed here so it's easy to find) -->
+{% set enhancement = products | selectattr("category", "equalto", "enhancement") | list %}
+{% if enhancement %}
+<section class="section home-enh" id="enhancement" style="padding-top:0;">
+  <div class="wrap">
+    <h2 class="sec-title" style="margin-bottom:34px;">Enhancement</h2>
+    <div class="grid">
+      {% for p in enhancement[:8] %}{{ product_card(p) }}{% endfor %}
+    </div>
+    <div class="center" style="margin-top:34px;">
+      <a class="btn btn-primary home-enh-all" href="/enhancement">View all Enhancement ({{ enhancement | length }})</a>
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <!-- 4. CRIMSON FEATURE BAND -->
 <section class="trio-band">

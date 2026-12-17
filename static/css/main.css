@@ -1668,3 +1668,31 @@ body { background: #fff; }
 
 /* product page: COA + Test Results buttons side by side */
 .coa-box-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+
+/* ─── Enhancement: easy to find, especially on phones ─────────── */
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero-dark .btn-hero-alt {
+  background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.85);
+  border-radius: 40px; padding: 15px 36px; font-size: 15px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+}
+.hero-dark .btn-hero-alt:hover { background: #fff; color: #041a18; }
+.home-enh-all { border-radius: 40px; padding: 15px 34px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* section bar under the header: phones/tablets only (desktop has the nav links) */
+.nav-sub { display: none; }
+@media (max-width: 900px) {
+  .nav-sub {
+    display: flex; justify-content: center; gap: 6px; padding: 8px 12px;
+    border-top: 1px solid #f0f0f0; background: #fff;
+  }
+  .nav-sub a {
+    flex: 1; max-width: 160px; text-align: center; padding: 8px 6px; border-radius: 30px;
+    font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase; color: #181818; text-decoration: none; border: 1px solid #e6e6e6;
+  }
+  .nav-sub a.active { border-color: var(--royal); color: var(--royal); }
+  .nav-sub a.nav-sub-enh { background: var(--royal); border-color: var(--royal); color: #fff; }
+  .hero-ctas .btn { flex: 1 1 200px; text-align: center; }
+}
