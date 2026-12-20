@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{# One page per section (Injectable Anabolics / Growth Hormone / Oral Anabolics).
+   `with context` so the macro can see asset_v for cache-busting. #}
+{% from "_product_card.html" import product_card with context %}
+{% block title %}{{ section.name }} — {{ business.name }}{% endblock %}
+{% block chips %}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top:34px;">
+  <div class="wrap">
+    <nav class="section-tabs" aria-label="Sections">
+      {% for s in sections %}
+      <a href="{{ s.path }}"{% if s.slug == section.slug %} class="active" aria-current="page"{% endif %}>{{ s.name }}</a>
+      {% endfor %}
+    </nav>
+    <h1 class="hero-title" style="font-size:clamp(34px,6.5vw,76px);margin:16px 0 12px;">{{ section.name }}</h1>
+
+    <div class="catalog-search">
+      <span class="cs-ico">⌕</span>
+      <input type="search" id="searchInput" placeholder="Search {{ section.name | lower }}…" />
+    </div>
+
+    <div class="catalog-count"><span id="catCount">{{ products|length }}</span> Products</div>
+
+    <div class="grid" id="productGrid">
+      {% for p in products %}{{ product_card(p) }}{% endfor %}
+    </div>
+    <p class="center muted hidden" id="noResults" style="padding:44px 0;">No products match your search.</p>
+  </div>
+</section>
+{% endblock %}

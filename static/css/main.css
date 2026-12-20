@@ -1693,6 +1693,18 @@ body { background: #fff; }
     text-transform: uppercase; color: #181818; text-decoration: none; border: 1px solid #e6e6e6;
   }
   .nav-sub a.active { border-color: var(--royal); color: var(--royal); }
-  .nav-sub a.nav-sub-enh { background: var(--royal); border-color: var(--royal); color: #fff; }
+  .nav-sub a { font-size: 12px; padding: 8px 4px; }
+  .nav-sub a.nav-sub-sec { border-color: var(--royal); color: var(--royal); }
+  .nav-sub a.active { background: var(--royal); color: #fff; }
   .hero-ctas .btn { flex: 1 1 200px; text-align: center; }
 }
+
+/* section pages: switch between Injectable Anabolics / Growth Hormone / Oral Anabolics */
+.section-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.section-tabs a {
+  padding: 8px 16px; border-radius: 30px; border: 1px solid #e0e0e0; color: #181818;
+  font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; text-decoration: none;
+}
+.section-tabs a:hover { border-color: var(--royal); color: var(--royal); }
+.section-tabs a.active { background: var(--royal); border-color: var(--royal); color: #fff; }

@@ -89,8 +89,8 @@
         <a href="/about">Blog</a>
         <a href="/" class="active">Home</a>
         <a href="/products">Shop</a>
-        <a href="/enhancement">Enhancement</a>
-        <a href="#" class="js-ask">Contact Us</a>
+        {% for s in sections %}<a href="{{ s.path }}">{{ s.nav if s.nav != "HGH" else s.name }}</a>
+        {% endfor %}<a href="#" class="js-ask">Contact Us</a>
       </nav>
       <div class="nav-actions">
         <button class="icon-btn" id="searchBtn" title="Search" aria-label="Search">
@@ -109,15 +109,15 @@
     {% set path = request.url.path if request else "" %}
     <nav class="nav-sub" aria-label="Shop sections">
       <a href="/products"{% if path.startswith("/products") %} class="active"{% endif %}>Peptides</a>
-      <a href="/enhancement" class="nav-sub-enh{% if path == "/enhancement" %} active{% endif %}">Enhancement</a>
-      <a href="/coas"{% if path == "/coas" %} class="active"{% endif %}>COAs</a>
+      {% for s in sections %}<a href="{{ s.path }}" class="nav-sub-sec{% if path == s.path %} active{% endif %}">{{ s.nav }}</a>
+      {% endfor %}
     </nav>
     <div class="mobile-menu" id="mobileMenu">
       <a href="/">Home</a>
       <a href="/products">Shop</a>
       <a href="/products?category=mist-applicators">Mist Applicators</a>
-      <a href="/enhancement">Enhancement</a>
-      <a href="/coas">COAs</a>
+      {% for s in sections %}<a href="{{ s.path }}">{{ s.name }}</a>
+      {% endfor %}<a href="/coas">COAs</a>
       <a href="/about">About Us</a>
       <a href="#" class="js-ask">Contact Us</a>
       <a href="#" class="js-calc">Reconstitution Calculator</a>
@@ -132,7 +132,7 @@
       {% for c in categories %}
         <a class="chip" href="/products?category={{ c.slug }}" data-cat="{{ c.slug }}">{{ c.name }}</a>
       {% endfor %}
-      <a class="chip" href="/enhancement" data-cat="enhancement">Enhancement</a>
+      {% for s in sections %}<a class="chip" href="{{ s.path }}" data-cat="{{ s.slug }}">{{ s.name }}</a>{% endfor %}
     </div>
   </div>
   {% endblock %}

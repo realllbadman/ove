@@ -2,7 +2,9 @@
 {% set class_labels = {
   "research-peptides": "All Peptides",
   "mist-applicators": "Mist Applicators",
-  "enhancement": "Enhancement"
+  "injectable-anabolics": "Injectable Anabolics",
+  "growth-hormone": "Growth Hormone",
+  "oral-anabolics": "Oral Anabolics"
 } %}
 {% macro product_card(p) %}
 {% set v0 = p.variants[0] if p.variants else none %}

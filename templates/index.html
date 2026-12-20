@@ -14,7 +14,7 @@
     <p class="hero-eyebrow">For In Vitro Research Use Only</p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="/products">Shop Peptides</a>
-      <a class="btn btn-hero-alt" href="/enhancement">Shop Enhancement</a>
+      <a class="btn btn-hero-alt" href="{{ sections[0].path }}">Shop Anabolics</a>
     </div>
   </div>
 </section>
@@ -50,21 +50,25 @@
   </div>
 </section>
 
-<!-- 3b. ENHANCEMENT (own page at /enhancement; previewed here so it's easy to find) -->
-{% set enhancement = products | selectattr("category", "equalto", "enhancement") | list %}
-{% if enhancement %}
-<section class="section home-enh" id="enhancement" style="padding-top:0;">
+<!-- 3b. INJECTABLE ANABOLICS / GROWTH HORMONE / ORAL ANABOLICS (each has its own page) -->
+{% for sec in sections %}
+{% set items = products | selectattr("category", "equalto", sec.slug) | list %}
+{% if items %}
+<section class="section home-enh" id="{{ sec.slug }}" style="padding-top:0;">
   <div class="wrap">
-    <h2 class="sec-title" style="margin-bottom:34px;">Enhancement</h2>
+    <h2 class="sec-title" style="margin-bottom:34px;">{{ sec.name }}</h2>
     <div class="grid">
-      {% for p in enhancement[:8] %}{{ product_card(p) }}{% endfor %}
+      {% for p in items[:8] %}{{ product_card(p) }}{% endfor %}
     </div>
+    {% if items | length > 8 %}
     <div class="center" style="margin-top:34px;">
-      <a class="btn btn-primary home-enh-all" href="/enhancement">View all Enhancement ({{ enhancement | length }})</a>
+      <a class="btn btn-primary home-enh-all" href="{{ sec.path }}">View all {{ sec.name }} ({{ items | length }})</a>
     </div>
+    {% endif %}
   </div>
 </section>
 {% endif %}
+{% endfor %}
 
 <!-- 4. CRIMSON FEATURE BAND -->
 <section class="trio-band">

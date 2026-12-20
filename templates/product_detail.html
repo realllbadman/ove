@@ -14,12 +14,13 @@
   </div></section>
 {% else %}
 {% set class_labels = {
-  "research-peptides":"All Peptides","mist-applicators":"Mist Applicators","enhancement":"Enhancement"} %}
+  "research-peptides":"All Peptides","mist-applicators":"Mist Applicators","injectable-anabolics":"Injectable Anabolics",
+  "growth-hormone":"Growth Hormone","oral-anabolics":"Oral Anabolics"} %}
 {% set first = product.variants[0] if product.variants else None %}
 {% set hi = (product.variants | map(attribute='price') | max) if product.variants else product.price %}
 <section class="section" style="padding-top:0;">
   <div class="wrap">
-    <p class="crumb"><a href="/">Home</a> / {% if product.category == "enhancement" %}<a href="/enhancement">Enhancement</a>{% else %}<a href="/products">Shop</a>{% endif %} / {{ product.name }}</p>
+    <p class="crumb"><a href="/">Home</a> / {% set sec = section_by_slug.get(product.category) %}{% if sec %}<a href="{{ sec.path }}">{{ sec.name }}</a>{% else %}<a href="/products">Shop</a>{% endif %} / {{ product.name }}</p>
     <div class="pd-grid">
       <!-- LEFT: media -->
       <div class="pd-media">

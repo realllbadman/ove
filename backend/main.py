@@ -73,14 +73,23 @@ BUSINESS = {
         "PAYMENT_METHODS", "Cash App,Apple Pay,Zelle,Chime,PayPal,Bitcoin"),
 }
 
-# Peptide-shop categories (/products). Enhancement products live on their own
-# page (/enhancement) and are never listed in the peptide shop.
+# Peptide-shop categories (/products).
 CATEGORIES = [
     {"slug": "research-peptides", "name": "All Peptides"},
     {"slug": "mist-applicators", "name": "Mist Applicators"},
 ]
-ENHANCEMENT = {"slug": "enhancement", "name": "Enhancement"}
-ALL_CATEGORIES = CATEGORIES + [ENHANCEMENT]
+# Each of these has its own page and home-page section, and is never listed in
+# the peptide shop. `nav` is the short label used in menus and the phone bar.
+SECTIONS = [
+    {"slug": "injectable-anabolics", "name": "Injectable Anabolics", "nav": "Injectables",
+     "path": "/injectable-anabolics"},
+    {"slug": "growth-hormone", "name": "Growth Hormone", "nav": "HGH",
+     "path": "/growth-hormone"},
+    {"slug": "oral-anabolics", "name": "Oral Anabolics", "nav": "Orals",
+     "path": "/oral-anabolics"},
+]
+SECTION_BY_SLUG = {s["slug"]: s for s in SECTIONS}
+ALL_CATEGORIES = CATEGORIES + [{"slug": s["slug"], "name": s["name"]} for s in SECTIONS]
 
 
 def size_key(strength: str) -> str:
@@ -214,6 +223,8 @@ def _ctx(request: Request, **extra) -> dict:
         "asset_v": _asset_version(),
         "now_year": datetime.date.today().year,
         "bundle_tiers": BUNDLE_TIERS,
+        "sections": SECTIONS,
+        "section_by_slug": SECTION_BY_SLUG,
     }
     ctx.update(extra)
     return ctx
@@ -240,13 +251,15 @@ def home(request: Request):
 
 @app.get("/products")
 def products_page(request: Request, category: str = ""):
-    # Old links to the oils category now land on the dedicated page.
-    if category in (ENHANCEMENT["slug"], "research-oils"):
-        return RedirectResponse("/enhancement", status_code=301)
+    # Section categories live on their own pages; old Enhancement links too.
+    if category in SECTION_BY_SLUG:
+        return RedirectResponse(SECTION_BY_SLUG[category]["path"], status_code=301)
+    if category in ("enhancement", "research-oils"):
+        return RedirectResponse(SECTIONS[0]["path"], status_code=301)
     db = SessionLocal()
     try:
         products = [_parse(p) for p in db.query(Product)
-                    .filter(Product.category != ENHANCEMENT["slug"]).all()]
+                    .filter(Product.category.notin_(list(SECTION_BY_SLUG))).all()]
     finally:
         db.close()
     return templates.TemplateResponse(
@@ -257,18 +270,29 @@ def products_page(request: Request, category: str = ""):
 
 
 @app.get("/enhancement")
-def enhancement_page(request: Request):
-    db = SessionLocal()
-    try:
-        products = [_parse(p) for p in db.query(Product)
-                    .filter(Product.category == ENHANCEMENT["slug"]).all()]
-    finally:
-        db.close()
-    return templates.TemplateResponse(
-        request,
-        "enhancement.html",
-        _ctx(request, products=products),
-    )
+def enhancement_redirect():
+    """The old Enhancement page was split into three sections."""
+    return RedirectResponse(SECTIONS[0]["path"], status_code=301)
+
+
+def _section_page(section: dict):
+    def page(request: Request):
+        db = SessionLocal()
+        try:
+            products = [_parse(p) for p in db.query(Product)
+                        .filter(Product.category == section["slug"]).all()]
+        finally:
+            db.close()
+        return templates.TemplateResponse(
+            request, "shop_section.html",
+            _ctx(request, products=products, section=section),
+        )
+    return page
+
+
+for _s in SECTIONS:
+    app.add_api_route(_s["path"], _section_page(_s), methods=["GET"],
+                      name=f"section_{_s['slug']}")
 
 
 def _published_reports(db, product_slug=None) -> list[dict]:
@@ -308,11 +332,21 @@ def coas_page(request: Request):
     )
 
 
+# Products from the retired Enhancement page -> the section that replaced them.
+_RETIRED = {
+    **{s: "/injectable-anabolics" for s in ("test-e", "test-c", "tren-a", "tren-e", "deca", "npp",
+                                            "eq", "mast-p", "mast-e", "primo", "primo-e")},
+    "anavar": "/oral-anabolics", "tadalafil": "/oral-anabolics", "hcg": "/growth-hormone",
+}
+
+
 @app.get("/products/{slug}")
 def product_detail(request: Request, slug: str):
     db = SessionLocal()
     try:
         product = db.query(Product).filter(Product.slug == slug).first()
+        if not product and slug in _RETIRED:
+            return RedirectResponse(_RETIRED[slug], status_code=301)
         if not product:
             return templates.TemplateResponse(
                 request, "product_detail.html",

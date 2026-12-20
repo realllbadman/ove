@@ -1,7 +1,7 @@
 """OVEX Research — product catalog seed + idempotent sync.
 
-PRODUCTS_SEED holds the full catalog across 3 categories (peptides, mist
-applicators, research oils). All copy is
+PRODUCTS_SEED holds the full catalog: peptides, mist applicators, and
+injectable anabolics / oral anabolics / growth hormone (seed_anabolics.py). All copy is
 RESEARCH-CONTEXT ONLY — mechanism/class descriptions and neutral lab notes
 (molecular target, solubility, reconstitution, storage). There is intentionally
 NO dosing, NO human-use language, and NO fabricated purity/lab data: `purity`
@@ -804,92 +804,37 @@ PRODUCTS_SEED: list[dict] = [
 ]
 
 
-# ── Research oils (androgen-receptor reference compounds) ──────────
-_FORM_OIL = "Sterile oil solution"
+# ── Injectable anabolics / oral anabolics / growth hormone ──────────
+# Rows live in seed_anabolics.py (names + prices as listed on the owner's other
+# store). Each gets the same neutral, research-only copy as the rest of the
+# catalog: compound, strength, form, storage. No dosing text.
+from backend.seed_anabolics import ANABOLIC_ROWS, FORM as _AN_FORM, STORE as _AN_STORE  # noqa: E402
+
 _STORE_OIL = "Store at room temperature (15–25°C); protect from light. Do not refrigerate."
-_NOTE_OIL_CARRIER = (
-    "Supplied dissolved in a carrier-oil base; the stated strength is the "
-    "labelled concentration of the solution."
-)
-_NOTE_OIL_CRYSTAL = (
-    "Low temperatures can cause the solute to crystallize out of solution; "
-    "warm the sealed vial to room temperature and swirl gently until clear."
-)
-
-
-def _oil_notes(target: str) -> list[str]:
-    """Standard 3-bullet note block for an oil-based solution."""
-    return [target, _NOTE_OIL_CARRIER, _NOTE_OIL_CRYSTAL]
-
-
-def _oil(slug, name, compound, cas, formula, strength, price, target, badge="New"):
-    """Build one research-oil product row (single strength, no sale price)."""
-    return {
-        "slug": slug, "name": name, "category": "enhancement",
-        "cas_number": cas, "molecular_formula": formula,
-        "purity": _PURITY, "form": _FORM_OIL, "storage": _STORE_OIL,
-        "price": price, "original_price": None,
-        "variants": [{"strength": strength, "price": price}],
-        "description": f"{compound} — {target}",
-        "research_notes": _oil_notes(
-            "Molecular target: androgen receptor (AR) binding examined in "
-            "in vitro receptor and cell-culture assays."),
-        "in_stock": True, "badge": badge, "image": _IMG,
-        "coa_file": None, "coa_lab": None,
-    }
-
-
-_AAS = "a synthetic androgen-receptor agonist used as a reference compound in endocrine research."
-
-RESEARCH_OILS: list[dict] = [
-    _oil("test-e", "Test E", "Testosterone enanthate", "315-37-7", "C26H40O3", "300mg", 69.99, _AAS),
-    _oil("test-c", "Test C", "Testosterone cypionate", "58-20-8", "C27H40O3", "300mg", 69.99, _AAS),
-    _oil("tren-a", "Tren A", "Trenbolone acetate", "10161-34-9", "C20H24O3", "200mg", 74.99, _AAS),
-    _oil("tren-e", "Tren E", "Trenbolone enanthate", None, "C25H34O3", "300mg", 84.99, _AAS),
-    _oil("deca", "Deca", "Nandrolone decanoate", "360-70-3", "C28H44O3", "300mg", 69.99, _AAS),
-    _oil("npp", "NPP", "Nandrolone phenylpropionate", "62-90-8", "C27H34O3", "200mg", 79.99, _AAS),
-    _oil("eq", "EQ", "Boldenone undecylenate", "13103-34-9", "C30H44O3", "300mg", 79.99, _AAS),
-    _oil("mast-p", "Mast P", "Drostanolone propionate", "521-12-0", "C23H36O3", "200mg", 79.99, _AAS),
-    _oil("mast-e", "Mast E", "Drostanolone enanthate", None, "C27H44O3", "300mg", 94.99, _AAS),
-    _oil("primo", "Primo", "Methenolone", None, None, "100mg", 84.99, _AAS),
-    _oil("primo-e", "Primo E", "Methenolone enanthate", "303-42-4", "C27H42O3", "150mg", 94.99, _AAS),
-]
-
 _STORE_DRY = "Store at room temperature (15–25°C) in a dry place; protect from light and moisture."
-_STORE_HCG = "Store at 2–8°C; protect from light. Keep the vial sealed until use."
+_STORE_GH = "Store at 2–8°C; protect from light. Keep vials sealed until use."
+_STORES = {"_STORE_OIL": _STORE_OIL, "_STORE_DRY": _STORE_DRY, "_STORE_GH": _STORE_GH}
 
 
-def _enh(slug, name, compound, cas, formula, strength, price, form, storage, target, badge="New"):
-    """Enhancement-category product that isn't an oil solution."""
+def _anabolic(r: dict) -> dict:
     return {
-        "slug": slug, "name": name, "category": "enhancement",
-        "cas_number": cas, "molecular_formula": formula,
-        "purity": _PURITY, "form": form, "storage": storage,
-        "price": price, "original_price": None,
-        "variants": [{"strength": strength, "price": price}],
-        "description": f"{compound} — {target}",
+        "slug": r["slug"], "name": r["name"], "category": r["category"],
+        "cas_number": None, "molecular_formula": None,
+        "purity": _PURITY, "form": _AN_FORM[r["kind"]], "storage": _STORES[_AN_STORE[r["kind"]]],
+        "price": r["price"], "original_price": r["original_price"],
+        "variants": [{"strength": r["strength"], "price": r["price"]}],
+        "description": f"{r['compound']} — {r['target']}",
         "research_notes": [
-            "Molecular target: " + target,
+            "Molecular target: " + r["target"],
             "Supplied for in vitro laboratory research only.",
             "Store as directed and keep sealed until use.",
         ],
-        "in_stock": True, "badge": badge, "image": _IMG,
+        "in_stock": r["in_stock"], "badge": None, "image": _IMG,
         "coa_file": None, "coa_lab": None,
     }
 
 
-RESEARCH_OILS += [
-    _enh("anavar", "Anavar", "Oxandrolone", "53-39-4", "C19H30O3", "10mg 50ct", 59.99,
-         "50 count, 10 mg each", _STORE_DRY, _AAS),
-    _enh("hcg", "HCG", "Human chorionic gonadotropin", "9002-61-3", None, "5000iu", 84.99,
-         "Vial, 5000 IU", _STORE_HCG,
-         "a glycoprotein hormone and LH/CG-receptor agonist used as a reference compound in endocrine research."),
-    _enh("tadalafil", "Tadalafil", "Tadalafil", "171596-29-5", "C22H19N3O4", "20mg 50ct", 74.99,
-         "50 count, 20 mg each", _STORE_DRY,
-         "a phosphodiesterase-5 (PDE5) inhibitor used as a reference compound in vascular research."),
-]
-
-PRODUCTS_SEED.extend(RESEARCH_OILS)
+PRODUCTS_SEED.extend(_anabolic(r) for r in ANABOLIC_ROWS)
 
 
 # Point every product at its generated vial image (scripts/gen_vials.py).
