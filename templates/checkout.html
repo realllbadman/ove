@@ -121,6 +121,9 @@
               <span>Other</span>
             </label>
           </div>
+          {% if "Bitcoin" in business.payment_methods %}
+          <p class="btc-help">New to Bitcoin? <a href="/how-to-buy-bitcoin" target="_blank" rel="noopener">How to buy Bitcoin (BTC) →</a></p>
+          {% endif %}
           <div class="field hidden" id="otherPayWrap" style="margin-top:10px;">
             <label>Enter your preferred payment method</label>
             <input id="otherPayment" placeholder="e.g. Wise, Zelle, Venmo, wire transfer…" />

@@ -380,6 +380,11 @@ def checkout_page(request: Request):
     return templates.TemplateResponse(request, "checkout.html", _ctx(request))
 
 
+@app.get("/how-to-buy-bitcoin")
+def how_to_buy_bitcoin(request: Request):
+    return templates.TemplateResponse(request, "how_to_buy_bitcoin.html", _ctx(request))
+
+
 @app.get("/about")
 def about_page(request: Request):
     # about.html is a static page outside base.html, so it doesn't get the
