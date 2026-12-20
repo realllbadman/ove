@@ -28,6 +28,9 @@ class Product(Base):
 
     description = Column(Text, nullable=True)        # research context ONLY, no human-use claims
     research_notes = Column(Text, nullable=True)     # JSON list of bullet strings
+    # Store copy for the anabolics / GH sections (sanitized HTML, from the repo):
+    short_html = Column(Text, nullable=True)         # overview shown near the price
+    long_html = Column(Text, nullable=True)          # full description section
 
     in_stock = Column(Integer, default=1)
     badge = Column(Text, nullable=True)              # "Best Seller","New","Bulk Save"

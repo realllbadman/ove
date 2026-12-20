@@ -15,6 +15,7 @@ sync_products() upserts by slug:
   - commit once
 """
 import json
+import os
 
 from backend.models import Coupon, Product
 
@@ -810,6 +811,11 @@ PRODUCTS_SEED: list[dict] = [
 # catalog: compound, strength, form, storage. No dosing text.
 from backend.seed_anabolics import ANABOLIC_ROWS, FORM as _AN_FORM, STORE as _AN_STORE  # noqa: E402
 
+# Descriptions copied from the owner's other store (see that file's builder notes):
+# {slug: {"short": html, "long": html}}, already reduced to plain formatting tags.
+_AN_DESC = json.load(open(os.path.join(os.path.dirname(__file__), "data", "anabolic_descriptions.json"),
+                          encoding="utf-8"))
+
 _STORE_OIL = "Store at room temperature (15–25°C); protect from light. Do not refrigerate."
 _STORE_DRY = "Store at room temperature (15–25°C) in a dry place; protect from light and moisture."
 _STORE_GH = "Store at 2–8°C; protect from light. Keep vials sealed until use."
@@ -831,6 +837,8 @@ def _anabolic(r: dict) -> dict:
         ],
         "in_stock": r["in_stock"], "badge": None, "image": _IMG,
         "coa_file": None, "coa_lab": None,
+        "short_html": _AN_DESC.get(r["slug"], {}).get("short") or None,
+        "long_html": _AN_DESC.get(r["slug"], {}).get("long") or None,
     }
 
 

@@ -125,6 +125,8 @@ def _parse(product: Product) -> dict:
         "variants": variants,
         "description": product.description,
         "research_notes": notes,
+        "short_html": product.short_html,
+        "long_html": product.long_html,
         "in_stock": bool(product.in_stock),
         "badge": product.badge,
         "image": product.image or "/static/images/placeholder.jpg",
@@ -139,6 +141,10 @@ def _migrate(engine) -> None:
     from sqlalchemy import text
 
     wanted = {
+        "products": {
+            "short_html": "TEXT",
+            "long_html": "TEXT",
+        },
         "orders": {
             "coupon_code": "TEXT",
             "discount": "FLOAT DEFAULT 0",

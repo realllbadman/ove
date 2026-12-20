@@ -164,8 +164,9 @@
           <b>Purity:</b> {{ product.purity or "—" }}<br />
           <b>Form:</b> {{ product.form or "—" }}<br />
           <b>Storage:</b> {{ product.storage or "—" }}<br />
-          {% if product.description %}<b>Description:</b> {{ product.description }}{% endif %}
+          {% if product.description and not product.long_html %}<b>Description:</b> {{ product.description }}{% endif %}
         </div>
+        {% if product.short_html %}<div class="pd-short">{{ product.short_html | safe }}</div>{% endif %}
 
         <div class="ruo-banner" style="margin-top:22px;">
           <strong>Research Use Only — Not for human consumption.</strong>
@@ -176,7 +177,10 @@
 
     <!-- Description + notes -->
     <div style="max-width:820px;margin-top:52px;">
-      {% if product.research_notes %}
+      {% if product.long_html %}
+        <h2 style="font-size:22px;">Description</h2>
+        <div class="pd-longdesc">{{ product.long_html | safe }}</div>
+      {% elif product.research_notes %}
         <h3 style="font-size:17px;">Laboratory Notes</h3>
         <ul class="notes-list">
           {% for note in product.research_notes %}<li>{{ note }}</li>{% endfor %}

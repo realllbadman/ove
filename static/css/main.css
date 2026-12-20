@@ -1708,3 +1708,17 @@ body { background: #fff; }
 }
 .section-tabs a:hover { border-color: var(--royal); color: var(--royal); }
 .section-tabs a.active { background: var(--royal); border-color: var(--royal); color: #fff; }
+
+/* product page: copied store descriptions (anabolics / GH) */
+.pd-short { margin-top: 18px; font-size: 13.5px; line-height: 1.7; color: #444; }
+.pd-short p { margin: 0; }
+.pd-longdesc { font-size: 15px; line-height: 1.7; color: #333; }
+.pd-longdesc h2 { font-size: 20px; margin: 26px 0 10px; }
+.pd-longdesc h3 { font-size: 17px; margin: 22px 0 8px; }
+.pd-longdesc h4 { font-size: 15px; margin: 18px 0 6px; }
+.pd-longdesc p { margin: 0 0 12px; }
+.pd-longdesc ul, .pd-longdesc ol { margin: 0 0 14px; padding-left: 22px; }
+.pd-longdesc li { margin-bottom: 4px; }
+.pd-longdesc table { width: 100%; border-collapse: collapse; margin: 6px 0 18px; font-size: 14px; display: block; overflow-x: auto; }
+.pd-longdesc th, .pd-longdesc td { border: 1px solid #e5e5e5; padding: 8px 10px; text-align: left; vertical-align: top; }
+.pd-longdesc th { background: #f6f6f6; }
