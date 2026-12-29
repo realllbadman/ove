@@ -236,6 +236,13 @@ def _ctx(request: Request, **extra) -> dict:
     return ctx
 
 
+# Front-page "Popular Peptides", in display order.
+HOME_FEATURED = [
+    "glp-3rt", "tesamorelin", "mots-c", "cagrilintide",
+    "klow", "ghk-cu", "glow", "glutathione",
+]
+
+
 # ─── Storefront routes ───────────────────────────────────────────
 @app.get("/")
 def home(request: Request):
@@ -244,7 +251,11 @@ def home(request: Request):
         products = [_parse(p) for p in db.query(Product).all()]
     finally:
         db.close()
-    featured = [p for p in products if p["badge"] == "Best Seller"][:8]
+    by_slug = {p["slug"]: p for p in products}
+    featured = [by_slug[s] for s in HOME_FEATURED if s in by_slug]
+    if len(featured) < 8:  # top up with Best Sellers if a listed slug is gone
+        featured += [p for p in products if p["badge"] == "Best Seller"
+                     and p not in featured][: 8 - len(featured)]
     counts = {c["slug"]: 0 for c in CATEGORIES}
     for p in products:
         counts[p["category"]] = counts.get(p["category"], 0) + 1
